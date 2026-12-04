@@ -13,8 +13,6 @@
 *{box-sizing:border-box}
 html,body{margin:0;background:#dfe6ea;color:var(--ink);font-family:var(--sans)}
 canvas#c{position:fixed;inset:0;width:100vw;height:100vh;display:block;z-index:0}
-body.explore canvas#c{cursor:grab}
-#story{position:relative;z-index:2;pointer-events:none}
 .sec{height:100vh;display:flex;align-items:center;padding:0 4vw}
 .sec.r{justify-content:flex-end}
 .card{pointer-events:auto;max-width:380px;background:var(--paper);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
@@ -36,22 +34,26 @@ body.explore canvas#c{cursor:grab}
 #light{display:flex;gap:2px;background:var(--paper);border:1px solid var(--line);border-radius:5px;padding:3px;pointer-events:auto;backdrop-filter:blur(8px)}
 #light button{font:600 11px var(--mono);letter-spacing:.06em;text-transform:uppercase;border:0;background:transparent;color:var(--ink2);padding:7px 10px;border-radius:3px;cursor:pointer}
 #light button.on{background:var(--ink);color:#fff}
-#rail{position:fixed;right:18px;top:50%;transform:translateY(-50%);z-index:5;display:flex;flex-direction:column;gap:9px}
-#rail a{display:block;width:9px;height:9px;border-radius:50%;border:1.5px solid var(--ink);background:transparent;cursor:pointer;position:relative}
-#rail a.on{background:var(--ink)}
-#rail a span{position:absolute;right:16px;top:50%;transform:translateY(-50%);white-space:nowrap;font:600 10px var(--mono);letter-spacing:.08em;text-transform:uppercase;
-  background:var(--paper);padding:4px 7px;border-radius:3px;opacity:0;pointer-events:none;transition:opacity .2s}
-#rail a:hover span{opacity:1}
-body.explore #rail,body.explore #story{display:none}
+html,body{overflow:hidden;height:100%}
+canvas#c{cursor:grab}
+#tabs{display:flex;gap:2px;background:var(--paper);border:1px solid var(--line);border-radius:5px;padding:3px;pointer-events:auto;backdrop-filter:blur(8px);overflow-x:auto;max-width:62vw}
+#tabs button{font:600 11px var(--mono);letter-spacing:.06em;text-transform:uppercase;border:0;background:transparent;color:var(--ink2);padding:7px 11px;border-radius:3px;cursor:pointer;white-space:nowrap}
+#tabs button b{color:var(--accent);margin-right:6px}
+#tabs button.on{background:var(--ink);color:#fff}
+#tabs button.on b{color:#e8b49f}
+#xp .kick{margin-bottom:6px}
+#xp header p{margin:0 0 8px;font-size:13px;line-height:1.5;color:var(--ink2)}
+#xp .list:empty{display:none}
+#xp .nav{display:flex;gap:6px;margin-top:8px}#xp .nav .btn{flex:1;margin:0}
+#xp .btn:disabled{opacity:.3;cursor:default}
 #labels{position:fixed;inset:0;pointer-events:none;z-index:1;overflow:hidden}
 #fade{position:fixed;inset:0;pointer-events:none;z-index:1;background:#101214;opacity:0}
 .lb{position:absolute;transform:translate(-50%,-50%);text-align:center;max-width:86px;font:600 9px/1.2 var(--mono);letter-spacing:.04em;color:var(--ink);
   text-shadow:0 0 3px #fff,0 0 3px #fff,0 0 6px #fff}
 .lb small{display:block;font-weight:400;color:var(--ink2)}
 #hint{position:fixed;left:4vw;bottom:18px;z-index:5;font:11px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--ink2);transition:opacity .4s}
-#xp{position:fixed;left:16px;top:64px;bottom:16px;width:290px;z-index:6;display:none;flex-direction:column;background:var(--paper);backdrop-filter:blur(10px);
+#xp{position:fixed;left:16px;top:64px;max-height:calc(100vh - 80px);width:310px;z-index:6;display:flex;flex-direction:column;background:var(--paper);backdrop-filter:blur(10px);
   border:1px solid var(--line);border-radius:6px;overflow:hidden}
-body.explore #xp{display:flex}
 .lg{font-size:12px;line-height:1.9}.lg i{display:inline-block;width:14px;height:4px;border-radius:2px;background:var(--c);margin:0 5px 2px 8px;vertical-align:middle}.lg i:first-child{margin-left:0}
 .lb.xl{font-weight:600;letter-spacing:.02em}
 #xp header{padding:14px 16px 10px;border-bottom:1px solid var(--line)}
@@ -65,7 +67,7 @@ body.explore #xp{display:flex}
 #xp .list button small{font:11px var(--mono);color:var(--ink2)}
 #xp footer{padding:10px 16px 14px;border-top:1px solid var(--line);font:11px/1.5 var(--mono);color:var(--ink2)}
 #xp footer .btn{margin-top:8px;width:100%}
-@media (max-width:700px){.card{max-width:none}.sec,.sec.r{justify-content:center;align-items:flex-end;padding-bottom:9vh}#xp{width:auto;right:16px;top:auto;height:45vh}#rail{display:none}}
+@media (max-width:700px){#xp{width:auto;left:8px;right:8px;top:auto;bottom:8px;max-height:40vh}#top{flex-wrap:wrap;gap:6px}#tabs{max-width:100%;order:3}#tabs button b{margin:0}#tabs button span{display:none}}
 </style>
 </head>
 <body>
@@ -74,118 +76,22 @@ body.explore #xp{display:flex}
 <div id="fade"></div>
 <div id="top">
   <div id="brand">CMBel <em>·</em> visita virtual</div>
+  <nav id="tabs"></nav>
   <div id="light">
     <button data-l="manha">Manhã</button><button data-l="meio" class="on">Meio-dia</button><button data-l="tarde">Tarde</button><button data-l="noite">Noite</button>
   </div>
 </div>
-<nav id="rail"></nav>
-<div id="hint">↓ role para percorrer o projeto</div>
-
-<main id="story">
-  <section class="sec" data-t="Planta"><div class="card">
-    <div class="kick">PMDF · Projeto executivo</div>
-    <h1>Centro de Material Bélico</h1>
-    <p>Visita virtual ao novo CMBel, montada diretamente a partir dos desenhos do projeto executivo. Comece pela planta do pavimento térreo e role a página para que ela se transforme em edifício.</p>
-    <div class="facts">
-      <div><b>71 × 21 m</b><span>bloco principal</span></div>
-      <div><b>2 pavimentos</b><span>≈ 2.980 m² construídos</span></div>
-      <div><b>130 × 69,5 m</b><span>lote</span></div>
-      <div><b>77 vagas</b><span>8 com recarga VE</span></div>
-    </div>
-  </div></section>
-  <section class="sec" data-t="Volume"><div class="card">
-    <div class="kick">01 · Da planta ao volume</div>
-    <h2>As paredes sobem a partir do desenho</h2>
-    <p>Paredes, pilares e esquadrias vêm do arquivo da arquitetura. A fachada é em tijolo aparente com esquadrias de alumínio preto e vidro bronze; internamente, alvenaria rebocada e pintada.</p>
-    <p>No terreno estão também o paiol, a oeste, e o laboratório/estande de tiro, ao fundo.</p>
-  </div></section>
-  <section class="sec r" data-t="Acesso"><div class="card">
-    <div class="kick">02 · Acesso</div>
-    <h2>Chegada pelo passeio central</h2>
-    <p>O pedestre entra pela frente do lote e segue pelo passeio entre os dois pátios de estacionamento até o hall, no centro da fachada. A cobertura é em telha sanduíche, quatro águas, com beiral de 1 m.</p>
-  </div></section>
-  <section class="sec" data-t="Hall"><div class="card">
-    <div class="kick">03 · Hall e circulação</div>
-    <h2>Um corredor organiza o térreo</h2>
-    <p>Do hall parte a circulação longitudinal que distribui salas de aula, depósitos, salas de controle e, a leste, o setor de armas. As três escadas ligam os dois pavimentos.</p>
-  </div></section>
-  <section class="sec r" data-t="Salas de aula"><div class="card">
-    <div class="kick">04 · Ensino</div>
-    <h2>Salas de aula</h2>
-    <p>Três salas de cerca de 60 m² cada, voltadas para a fachada norte, com janelas em toda a extensão da parede.</p>
-  </div></section>
-  <section class="sec" data-t="Auditório"><div class="card">
-    <div class="kick">05 · Auditório</div>
-    <h2>87 lugares e palco elevado</h2>
-    <p>Plateia em degraus (de ±0,00 a −0,60), palco elevado com ciclorama e rampa acessível. Lugares reservados para pessoas obesas e pessoas com mobilidade reduzida.</p>
-  </div></section>
-  <section class="sec r" data-t="Arsenal"><div class="card">
-    <div class="kick">06 · Setor de armas</div>
-    <h2>Arsenal, armaria e cautelas</h2>
-    <p>Do lado sul, o arsenal, com cerca de 156 m² de armários deslizantes, fica junto da armaria e da sala de triagem. A seção de cautelas atende pelo corredor, com balcão próprio.</p>
-  </div></section>
-  <section class="sec" data-t="Superior"><div class="card">
-    <div class="kick">07 · Pavimento superior</div>
-    <h2>Administração e alojamentos</h2>
-    <p>Em cima ficam o comando e o subcomando, as seções administrativas, a sala de reunião, a copa e quatro alojamentos com banheiros próprios, num total de 40 leitos.</p>
-  </div></section>
-  <section class="sec r" data-t="Alojamentos"><div class="card">
-    <div class="kick">08 · Alojamentos</div>
-    <h2>Beliches, camas e armários</h2>
-    <p>Os alojamentos SD/CB e feminino têm 13 leitos cada, em beliches. Os de oficiais e de SGT/ST têm 7 camas. Todos incluem uma cama acessível.</p>
-  </div></section>
-  <section class="sec" data-t="Reunião"><div class="card">
-    <div class="kick">09 · Comando</div>
-    <h2>Sala de reunião</h2>
-    <p>A sala de reunião fica ao lado da copa, na ala central. O comando e o subcomando ficam na extremidade oeste.</p>
-  </div></section>
-  <section class="sec r" data-t="Laboratório"><div class="card">
-    <div class="kick">10 · Laboratório de balística</div>
-    <h2>Observação</h2>
-    <p>O laboratório fica em um anexo ao sul do bloco. A sala de observação tem tela de 98", sofá e copa de apoio. Ela se liga ao estande por um vestíbulo acústico com duas portas intertravadas: uma só abre com a outra fechada.</p>
-  </div></section>
-  <section class="sec" data-t="Estande"><div class="card">
-    <div class="kick">11 · Estande de tiro</div>
-    <h2>Linha de tiro</h2>
-    <p>São 124 m² com forro acústico. A linha de tiro tem Ransom Rest e cronógrafo e termina no parabala de aço AR500 com defletores. O ar entra pelo plenum leste e sai junto ao parabala, em fluxo laminar. Ao lado ficam a zona de ensaios e o depósito restrito.</p>
-  </div></section>
-  <section class="sec r" data-t="Poço de tiro"><div class="card">
-    <div class="kick">12 · Poço de tiro</div>
-    <h2>−2,60 e o túnel</h2>
-    <p>Uma escada de 15 degraus desce ao poço. Lá embaixo, a bancada com Ransom Rest dispara para dentro do túnel de manilha Ø 1,50 m, enterrado e com 100 m de extensão.</p>
-  </div></section>
-  <section class="sec" data-t="Implantação"><div class="card">
-    <div class="kick">13 · Implantação</div>
-    <h2>O conjunto no lote</h2>
-    <p>No lote ficam o bloco principal, o paiol e o laboratório balístico, cercados por uma via interna em anel, estacionamento com 77 vagas e calçadas. O muro de divisa tem gradil metálico.</p>
-  </div></section>
-  <section class="sec" data-t="Disciplinas"><div class="card">
-    <div class="kick">14 · Disciplinas</div>
-    <h2>O edifício por sistemas</h2>
-    <p>Nesta vista os projetos se separam em camadas. De baixo para cima: estrutura de concreto, alvenaria e pisos, esquadrias, instalações, estrutura metálica da cobertura e, no topo, telhado com SPDA.</p>
-    <p class="lg"><i style="--c:#e0a800"></i>Elétrica <i style="--c:#8b5cf6"></i>Telecom <i style="--c:#1e7fd8"></i>Água fria <i style="--c:#d8432b"></i>Água quente <i style="--c:#7a5230"></i>Esgoto <i style="--c:#2bb0c9"></i>Pluvial <i style="--c:#12a38f"></i>Climatização <i style="--c:#e0245e"></i>Incêndio <i style="--c:#555a60"></i>SPDA</p>
-  </div></section>
-  <section class="sec" data-t="Explorar"><div class="card">
-    <div class="kick">15 · Sua vez</div>
-    <h2>Explore livremente</h2>
-    <p>Gire, aproxime e escolha um ambiente para entrar. Dentro dele, arraste para olhar em volta e use <b>W A S D</b> ou as setas para andar.</p>
-    <button class="btn" id="goX">Explorar o modelo</button>
-  </div></section>
-</main>
 
 <aside id="xp">
-  <header><h3>Explorar</h3>
-    <div class="tg">
-      <label><input type="checkbox" id="tSup" checked> Superior</label>
-      <label><input type="checkbox" id="tCob" checked> Cobertura</label>
-      <label><input type="checkbox" id="tLab"> Rótulos</label>
-      <label><input type="checkbox" id="tExp"> Disciplinas</label>
-    </div>
+  <header>
+    <div class="kick" id="cKick"></div>
+    <h3 id="cTit"></h3>
+    <div id="cTxt"></div>
+    <div class="tg"><label id="lLab"><input type="checkbox" id="tLab"> Rótulos</label><label id="lCob"><input type="checkbox" id="tCob" checked> Cobertura</label></div>
   </header>
   <div class="list" id="rooms"></div>
-  <footer>Arraste para girar · roda para aproximar · botão direito para deslocar · WASD para andar
-    <button class="btn" id="vista">Vista geral</button>
-    <button class="btn ghost" id="backStory" style="margin-top:6px">Voltar ao roteiro</button>
+  <footer><span id="cHelp"></span>
+    <div class="nav"><button class="btn ghost" id="prev">← Anterior</button><button class="btn" id="next">Próximo →</button></div>
   </footer>
 </aside>
 
@@ -240,6 +146,8 @@ const FMAT = {
 };
 for (const [k, hex] of Object.entries(FMAT)) MAT['f_' + k] = new THREE.MeshStandardMaterial({ color: hex, roughness: 0.85, metalness: k === 'metal' ? 0.4 : 0 });
 const EDGE = new THREE.LineBasicMaterial({ color: '#1c1d20', transparent: true, opacity: 0.3 });
+const CLIP = new THREE.Plane(new THREE.Vector3(0, -1, 0), 1e4);   // corte horizontal das plantas (mantém y <= constant)
+const POCHE = new THREE.MeshBasicMaterial({ color: '#34302c', side: THREE.BackSide, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -4 });
 
 // ---------------------------------------------------------------- grupos (com pivô na base p/ "levantar")
 const BASE = { site: 0, anexos: 0, terreo: 0, laje1: 3.85, superior: 4.0, laje2: 7.85, cobertura: 8.0 };
@@ -270,6 +178,7 @@ for (const ch of D.meta) {
   m.castShadow = ch.g !== 'site' || /meio_fio|calha|luminaria/.test(ch.m);
   if (ch.m === 'vidro') { m.castShadow = false; m.renderOrder = 2; }
   GR[ch.g].inner.add(m);
+  if (ch.g !== 'site' && ch.m !== 'vidro') GR[ch.g].inner.add(new THREE.Mesh(geo, POCHE));   // interior das paredes cortadas
   const eg = NOEDGE.has(ch.m) ? null : new THREE.EdgesGeometry(geo, 25);
   if (eg) GR[ch.g].inner.add(new THREE.LineSegments(eg, EDGE));
   if (ch.d) {                                         // cópia para a axonométrica explodida (mesma geometria)
@@ -514,105 +423,90 @@ function setLight(k) {
 document.querySelectorAll('#light button').forEach(b => b.onclick = () => setLight(b.dataset.l));
 setLight('meio');
 
-// ---------------------------------------------------------------- roteiro de câmera
-// p/t em coord. do lote [x, y, z]; t = térreo, s = superior, c = cobertura, a = anexos, lab = rótulos, fl = pavimento dos rótulos
-const K = [
-  { p: [226, 10.3, 88], t: [226, 10.5, 0], fov: 42, st: { t: .02, s: 0, c: 0, a: .02, lab: 1, fl: 0 } },
-  { p: [266, -40, 46], t: [234, 9, 0], fov: 40, st: { t: 1, s: 0, c: 0, a: 1, lab: 0, fl: 0 } },
-  { p: [235, 33, 1.7], t: [235, 15, 3.4], fov: 58, eye: 1, st: { t: 1, s: 1, c: 1, a: 1, lab: 0, fl: 0 } },
-  { p: [237.6, 10.6, 1.65], t: [205, 10.5, 1.45], fov: 62, eye: 1, walk: 1, st: { t: 1, s: 1, c: 0, a: 1, lab: 0, fl: 0 } },
-  { p: [215.9, 13.5, 1.6], t: [209.5, 20.4, 1.1], fov: 64, eye: 1, st: { t: 1, s: 1, c: 0, a: 1, lab: 0, fl: 0 } },
-  { p: [262.6, 13.4, 2.3], t: [262.6, 20.6, .9], fov: 64, eye: 1, st: { t: 1, s: 1, c: 0, a: 1, lab: 0, fl: 0 } },
-  { p: [254, -5, 10.5], t: [253, 4.6, 0], fov: 50, st: { t: 1, s: 0, c: 0, a: 1, lab: 0, fl: 0 } },
-  { p: [204, -28, 42], t: [237, 10, 4], fov: 40, st: { t: 1, s: 1, c: 0, a: 1, lab: 1, fl: 1 } },
-  { p: [263.3, 13.6, 5.65], t: [268.5, 20.2, 4.5], fov: 64, eye: 1, st: { t: 1, s: 1, c: 1, a: 1, lab: 0, fl: 1 } },
-  { p: [245.9, 7.5, 5.7], t: [239.5, 1.0, 4.4], fov: 62, eye: 1, st: { t: 1, s: 1, c: 1, a: 1, lab: 0, fl: 1 } },
-  { p: [266.6, -14.75, 1.6], t: [270.8, -17.9, 1.25], fov: 64, eye: 1, st: { t: 1, s: 1, c: 1, a: 1, lab: 0, fl: 0 } },
-  { p: [262.5, -16.6, 1.6], t: [245, -17.3, 1.15], fov: 62, eye: 1, st: { t: 1, s: 1, c: 1, a: 1, lab: 0, fl: 0 } },
-  { p: [270.6, -21.2, 1.6], t: [262.0, -21.4, -2.4], fov: 64, eye: 1, st: { t: 1, s: 1, c: 1, a: 1, lab: 0, fl: 0 } },
-  { p: [300, -75, 78], t: [222, 12, 0], fov: 40, st: { t: 1, s: 1, c: 1, a: 1, lab: 0, fl: 1 } },
-  { p: [325, -105, 118], t: [236, 10.5, 33], fov: 40, st: { t: 1, s: 1, c: 1, a: 1, lab: 0, fl: 1, x: 1 } },
-  { p: [140, 95, 70], t: [222, 10, 0], fov: 40, st: { t: 1, s: 1, c: 1, a: 1, lab: 0, fl: 1 } },
+// ---------------------------------------------------------------- capítulos
+// cam = [posição, alvo] em coord. do lote [x, y, z]; cut = altura do plano de corte (m); list = pavimentos da lista de ambientes (2 = laboratório)
+const CUT0 = 40;
+const HELP_AR = 'Arraste para girar · roda para aproximar · botão direito para deslocar · W A S D para mover';
+const CH = [
+  { t: 'Vista geral', kick: '01 · Vista geral', h: 'Centro de Material Bélico',
+    txt: `<p>No lote estão o bloco principal de dois pavimentos, o paiol a oeste e o laboratório balístico ao fundo. Todo o modelo foi montado a partir dos desenhos do projeto executivo.</p>
+    <div class="facts"><div><b>71 × 21 m</b><span>bloco principal</span></div><div><b>2 pavimentos</b><span>≈ 2.980 m²</span></div><div><b>130 × 69,5 m</b><span>lote</span></div><div><b>77 vagas</b><span>8 com recarga VE</span></div></div>`,
+    cam: [[292, -75, 78], [212, 10, 0]], s: 1, c: 1, cob: 1 },
+  { t: 'Térreo', kick: '02 · Pavimento térreo', h: 'Planta cortada a 1,20 m',
+    txt: '<p>O modelo está cortado 1,20 m acima do piso do térreo. Aqui ficam o hall, as salas de aula, o auditório, o setor de armas e, no anexo, o laboratório com o estande e o poço de tiro.</p>',
+    cam: [[230, -50, 64], [228, 1, 0]], s: 0, c: 0, cut: 1.2, lab: 1, fl: 0, list: [0, 2] },
+  { t: 'Superior', kick: '03 · Pavimento superior', h: 'Planta cortada a 1,20 m do piso superior',
+    txt: '<p>O corte fica na cota +5,20, ou seja, 1,20 m acima do piso do pavimento superior. Nesse pavimento estão o comando e o subcomando, as seções administrativas, a sala de reunião, a copa e quatro alojamentos com 40 leitos.</p>',
+    cam: [[230, -40, 62], [228, 8, 4]], s: 1, c: 0, cut: 5.2, lab: 1, fl: 1, list: [1] },
+  { t: 'Sistemas', kick: '04 · Sistemas', h: 'O edifício explodido por disciplinas',
+    txt: `<p>De baixo para cima: estrutura de concreto, alvenaria e pisos, esquadrias, instalações, estrutura metálica da cobertura e, por último, o telhado com o SPDA.</p>
+    <p class="lg"><i style="--c:#e0a800"></i>Elétrica <i style="--c:#8b5cf6"></i>Telecom <i style="--c:#1e7fd8"></i>Água fria <i style="--c:#d8432b"></i>Água quente <i style="--c:#7a5230"></i>Esgoto <i style="--c:#2bb0c9"></i>Pluvial <i style="--c:#12a38f"></i>Climatização <i style="--c:#e0245e"></i>Incêndio <i style="--c:#555a60"></i>SPDA <i style="--c:#b5532a"></i>Estrutura metálica</p>`,
+    cam: [[318, -105, 118], [226, 8, 33]], s: 1, c: 1, x: 1 },
+  { t: 'Passeio livre', kick: '05 · Passeio livre', h: 'Caminhe pelo complexo',
+    txt: '<p>A câmera está na entrada do lote, à altura dos olhos. Ande livremente pelo terreno e pelos prédios ou escolha um ambiente na lista para ir direto até ele.</p>',
+    help: 'Arraste para olhar em volta · W A S D ou setas para andar · Shift para correr',
+    cam: [[235, 45, 1.65], [235, 15, 3.2]], s: 1, c: 1, cob: 1, eye: 1, list: [0, 1, 2] },
 ];
-K.forEach(k => { k.st.x = k.st.x || 0; });
 const ss = x => x * x * (3 - 2 * x);
-const S = { t: .02, s: 0, c: 0, a: .02, lab: 1, fl: 0, x: 0 };
+const S = { t: 1, s: 1, c: 1, a: 1, lab: 0, fl: 0, x: 0, cut: CUT0 };
 const ST = { ...S };
-function keyAt(p) {
-  const i = Math.max(0, Math.min(K.length - 2, Math.floor(p))), f = ss(Math.max(0, Math.min(1, p - i)));
-  const A = K[i], Bk = K[i + 1];
-  const pa = V(...A.p), pb = V(...Bk.p), ta = V(...A.t), tb = V(...Bk.t);
-  // trechos com câmera à altura dos olhos: corte com escurecimento (não atravessa paredes); "walk" = caminha em linha reta
-  const cut = (A.eye || Bk.eye) && !Bk.walk, st = {};
-  let pos, tgt, fov = A.fov + (Bk.fov - A.fov) * f, fade = 0, eye = (A.eye ? 1 - f : 0) + (Bk.eye ? f : 0);
-  if (cut) {
-    const a = f < .5, P = a ? pa : pb, T = a ? ta : tb, d = T.clone().sub(P).normalize(), u = (a ? f : f - 1) * 1.0;
-    pos = P.clone().addScaledVector(d, u); tgt = T.clone().addScaledVector(d, u);
-    fade = Math.max(0, Math.min(1, (.3 - Math.abs(f - .5)) / .14));
-    fov = a ? A.fov : Bk.fov; eye = a ? (A.eye ? 1 : 0) : (Bk.eye ? 1 : 0);
-    for (const k in A.st) st[k] = a ? A.st[k] : Bk.st[k];
-  } else {
-    pos = pa.lerp(pb, f); tgt = ta.lerp(tb, f);
-    for (const k in A.st) st[k] = A.st[k] + (Bk.st[k] - A.st[k]) * f;
-    st.fl = f < .5 ? A.st.fl : Bk.st.fl;
-  }
-  return { pos, tgt, fov, st, eye, fade };
-}
 
-// rail
-const secs = [...document.querySelectorAll('.sec')], cards = secs.map(s => s.querySelector('.card'));
-const rail = document.getElementById('rail');
-secs.forEach((s, i) => { const a = document.createElement('a'); a.innerHTML = `<span>${s.dataset.t}</span>`; a.onclick = () => scrollTo({ top: i * innerHeight, behavior: 'smooth' }); rail.appendChild(a); });
-const dots = [...rail.children];
-
-// ---------------------------------------------------------------- explorar
+// ---------------------------------------------------------------- navegação
 const controls = new OrbitControls(camera, canvas);
-controls.enabled = false; controls.enableDamping = true; controls.dampingFactor = .08;
+controls.enableDamping = true; controls.dampingFactor = .08;
 controls.maxPolarAngle = Math.PI * .495; controls.minDistance = .05; controls.maxDistance = 500;
-let explore = false, fly = null;
+let fly = null, cur = 0;
 const keys = {};
 addEventListener('keydown', e => { keys[e.key.toLowerCase()] = true; });
 addEventListener('keyup', e => { keys[e.key.toLowerCase()] = false; });
-const tSup = document.getElementById('tSup'), tCob = document.getElementById('tCob'), tLab = document.getElementById('tLab'), tExp = document.getElementById('tExp');
-function enterExplore() {
-  explore = true; document.body.classList.add('explore'); document.getElementById('fade').style.opacity = 0;
-  controls.target.copy(curT); controls.enabled = true;
-  tSup.checked = ST.s > .5; tCob.checked = ST.c > .5; tExp.checked = ST.x > .5; syncToggles();
-}
-function syncToggles() { ST.t = 1; ST.a = 1; ST.s = tSup.checked ? 1 : 0; ST.c = tCob.checked ? 1 : 0; ST.lab = tLab.checked ? 1 : 0; ST.fl = tSup.checked ? 1 : 0; ST.x = tExp.checked ? 1 : 0; }
-[tSup, tCob, tLab, tExp].forEach(el => el.onchange = () => {
-  if (el === tCob && tCob.checked) tSup.checked = true; if (el === tSup && !tSup.checked) tCob.checked = false;
-  if (el === tExp && tExp.checked) { tSup.checked = tCob.checked = true; flyTo(V(325, -105, 118), V(236, 10.5, 33)); }
-  syncToggles();
-});
-document.getElementById('goX').onclick = enterExplore;
-document.getElementById('backStory').onclick = () => { explore = false; controls.enabled = false; fly = null; document.body.classList.remove('explore'); };
-const fadeEl = document.getElementById('fade');
+const $ = id => document.getElementById(id);
+const tLab = $('tLab'), tCob = $('tCob'), fadeEl = $('fade'), RL = $('rooms');
+tLab.onchange = () => { ST.lab = tLab.checked ? 1 : 0; };
+tCob.onchange = () => { ST.c = tCob.checked ? 1 : 0; };
 function flyTo(pos, tgt, dur = 1.8) { fly = { p0: camera.position.clone(), t0: controls.target.clone(), p1: pos, t1: tgt, s: performance.now(), d: dur * 1000, cut: pos.y < 9 || camera.position.y < 9 }; }
-document.getElementById('vista').onclick = () => { tSup.checked = tCob.checked = true; tExp.checked = false; syncToggles(); flyTo(V(300, -75, 78), V(222, 12, 0)); };
-const RL = document.getElementById('rooms');
-for (const piso of [0, 1, 2]) {
-  const h = document.createElement('h4'); h.textContent = ['Térreo', 'Pavimento superior', 'Laboratório'][piso]; RL.appendChild(h);
-  D.rooms.filter(r => (piso === 2 ? r.ext : r.piso === piso && !r.ext) && !norm(r.nome).includes('CIRCULA')).sort((a, b) => a.nome.localeCompare(b.nome, 'pt')).forEach(r => {
-    const b = document.createElement('button'); b.innerHTML = `<span>${r.nome}</span><small>${r.area} m²</small>`;
-    b.onclick = () => {
-      const [x0, y0, x1, y1] = r.bb, z = (r.piso ? 4 : 0) + 1.65, north = y0 > 10;
-      const ey = north ? y0 + .55 : y1 - .55, fy = north ? y1 - .6 : y0 + .6;
-      tSup.checked = !!r.piso; tCob.checked = false; tExp.checked = false; syncToggles();
-      const eye = V(x0 + .6, ey, z), look = V(x1 - .8, fy, z - .45);
-      flyTo(eye, eye.clone().add(look.sub(eye).normalize().multiplyScalar(.6)));
-    };
-    RL.appendChild(b);
-  });
+const near = (p, t) => p.clone().add(t.clone().sub(p).normalize().multiplyScalar(.6));   // alvo a 60 cm: arrastar = olhar em volta
+function enterRoom(r) {
+  const [x0, y0, x1, y1] = r.bb, z = (r.piso ? 4 : 0) + 1.65, north = y0 > 10;
+  const ey = north ? y0 + .55 : y1 - .55, fy = north ? y1 - .6 : y0 + .6;
+  const eye = V(x0 + .6, ey, z); flyTo(eye, near(eye, V(x1 - .8, fy, z - .45)));
 }
+function overRoom(r) {
+  const [x0, y0, x1, y1] = r.bb, cx = (x0 + x1) / 2, cy = (y0 + y1) / 2, zf = r.ext && norm(r.nome).includes('POCO') ? -2.6 : (r.piso ? 4 : 0);
+  const d = Math.max(9, Math.max(x1 - x0, y1 - y0) * 1.1);
+  flyTo(V(cx, cy - d * .75, zf + d * 1.1), V(cx, cy, zf));
+}
+const TABS = $('tabs');
+CH.forEach((c, i) => { const b = document.createElement('button'); b.innerHTML = `<b>${i + 1}</b><span>${c.t}</span>`; b.onclick = () => go(i); TABS.appendChild(b); });
+function go(i, instant) {
+  cur = i; const c = CH[i];
+  [...TABS.children].forEach((b, j) => b.classList.toggle('on', j === i));
+  $('cKick').textContent = c.kick; $('cTit').textContent = c.h; $('cTxt').innerHTML = c.txt; $('cHelp').textContent = c.help || HELP_AR;
+  $('lLab').style.display = c.list ? '' : 'none'; $('lCob').style.display = c.cob ? '' : 'none';
+  tLab.checked = !!c.lab; tCob.checked = true;
+  Object.assign(ST, { t: 1, a: 1, s: c.s, c: c.c, x: c.x || 0, lab: c.lab ? 1 : 0, fl: c.fl || 0, cut: c.cut || CUT0 });
+  $('prev').disabled = i === 0; $('next').disabled = i === CH.length - 1;
+  RL.innerHTML = '';
+  for (const piso of c.list || []) {
+    const h = document.createElement('h4'); h.textContent = ['Térreo', 'Pavimento superior', 'Laboratório'][piso]; RL.appendChild(h);
+    D.rooms.filter(r => (piso === 2 ? r.ext : r.piso === piso && !r.ext) && !norm(r.nome).includes('CIRCULA')).sort((a, b) => a.nome.localeCompare(b.nome, 'pt')).forEach(r => {
+      const b = document.createElement('button'); b.innerHTML = `<span>${r.nome}</span><small>${r.area} m²</small>`;
+      b.onclick = () => c.eye ? enterRoom(r) : overRoom(r); RL.appendChild(b);
+    });
+  }
+  const p = V(...c.cam[0]), t = c.eye ? near(V(...c.cam[0]), V(...c.cam[1])) : V(...c.cam[1]);
+  if (instant) { camera.position.copy(p); controls.target.copy(t); fly = null; } else flyTo(p, t, 2.2);
+}
+$('prev').onclick = () => go(Math.max(0, cur - 1));
+$('next').onclick = () => go(Math.min(CH.length - 1, cur + 1));
 
 // ---------------------------------------------------------------- loop
 const hc = (location.hash.match(/cam=([-\d.,]+)/) || [])[1]?.split(',').map(Number);
-let pS = 0; const hk = location.hash.match(/k=([\d.]+)/); if (hk) { pS = +hk[1]; } const curT = new THREE.Vector3(); const clock = new THREE.Clock();
+const hk = location.hash.match(/k=(\d+)/);
+const clock = new THREE.Clock();
 const tmp = new THREE.Vector3();
 function applyState(dt) {
   const k = hk ? 1 : 1 - Math.pow(.0015, dt);
-  for (const key of ['t', 's', 'c', 'a', 'lab', 'x']) S[key] += (ST[key] - S[key]) * k;
+  for (const key of ['t', 's', 'c', 'a', 'lab', 'x', 'cut']) S[key] += (ST[key] - S[key]) * k;
   S.fl = ST.fl;
   const sc = (g, v) => { GR[g].outer.scale.y = Math.max(.004, v); GR[g].outer.visible = v > .003; };
   sc('terreo', S.t); sc('anexos', S.a); sc('superior', S.s);
@@ -622,6 +516,8 @@ function applyState(dt) {
   const ex = S.x > .002;                     // explodida: troca o bloco pelas camadas por disciplina
   if (ex) for (const g of ['terreo', 'superior', 'laje1', 'laje2', 'cobertura']) GR[g].outer.visible = false;
   for (const d in XG) { XG[d].visible = ex; XG[d].position.y = OFF[d] * S.x; }
+  const on = S.cut < CUT0 - .5 && !ex;       // corte horizontal + preenchimento escuro das seções
+  CLIP.constant = on ? S.cut : 1e4; POCHE.visible = on;
 }
 function updateLabels() {
   for (const L of xlabels) {
@@ -641,51 +537,43 @@ function updateLabels() {
 }
 function frame() {
   const dt = Math.min(.05, clock.getDelta());
-  if (!explore) {
-    const p = hk ? +hk[1] : scrollY / innerHeight;
-    pS += (p - pS) * (1 - Math.pow(.004, dt));
-    const kk = keyAt(pS);
-    if (hc) { kk.pos = V(hc[0], hc[1], hc[2]); kk.tgt = V(hc[3], hc[4], hc[5]); }   // teste: #cam=x,y,z,tx,ty,tz
-    camera.position.copy(kk.pos); curT.copy(kk.tgt); camera.lookAt(curT);
-    if (Math.abs(camera.fov - kk.fov) > .01) { camera.fov = kk.fov; camera.updateProjectionMatrix(); }
-    Object.assign(ST, kk.st); amb.intensity = kk.eye * 1.1; fadeEl.style.opacity = hk ? 0 : kk.fade;
-    const ci = Math.round(p);
-    cards.forEach((c, i) => c.classList.toggle('on', i === ci));
-    dots.forEach((d, i) => d.classList.toggle('on', i === ci));
-    document.getElementById('hint').style.opacity = p < .3 ? 1 : 0;
-  } else {
-    if (camera.fov !== 55) { camera.fov = 55; camera.updateProjectionMatrix(); }
-    if (fly) {
-      const f = Math.min(1, (performance.now() - fly.s) / fly.d), e = ss(f);
-      if (fly.cut) {                       // entrar/sair de ambiente: escurece, troca a câmera, clareia
-        const a = f < .5; camera.position.copy(a ? fly.p0 : fly.p1); controls.target.copy(a ? fly.t0 : fly.t1);
-        fadeEl.style.opacity = Math.max(0, Math.min(1, (.45 - Math.abs(f - .5)) / .2));
-      } else {
-        const arc = Math.sin(Math.PI * e) * Math.min(25, fly.p0.distanceTo(fly.p1) * .25);
-        camera.position.lerpVectors(fly.p0, fly.p1, e); camera.position.y += arc;
-        controls.target.lerpVectors(fly.t0, fly.t1, e); controls.target.y += arc;
-      }
-      if (f >= 1) { fly = null; fadeEl.style.opacity = 0; }
+  if (camera.fov !== 50) { camera.fov = 50; camera.updateProjectionMatrix(); }
+  if (fly) {
+    const f = Math.min(1, (performance.now() - fly.s) / fly.d), e = ss(f);
+    if (fly.cut) {                       // entrar/sair à altura dos olhos: escurece, troca a câmera, clareia
+      const a = f < .5; camera.position.copy(a ? fly.p0 : fly.p1); controls.target.copy(a ? fly.t0 : fly.t1);
+      fadeEl.style.opacity = Math.max(0, Math.min(1, (.45 - Math.abs(f - .5)) / .2));
     } else {
-      const fw = (keys['w'] || keys['arrowup'] ? 1 : 0) - (keys['s'] || keys['arrowdown'] ? 1 : 0);
-      const sd = (keys['d'] || keys['arrowright'] ? 1 : 0) - (keys['a'] || keys['arrowleft'] ? 1 : 0);
-      if (fw || sd) {
-        const f = tmp.subVectors(controls.target, camera.position); f.y = 0; f.normalize();
-        const r = new THREE.Vector3(-f.z, 0, f.x);
-        const mv = f.multiplyScalar(fw).add(r.multiplyScalar(sd)).multiplyScalar((keys['shift'] ? 6 : 2.6) * dt);
-        camera.position.add(mv); controls.target.add(mv);
-      }
+      const arc = Math.sin(Math.PI * e) * Math.min(25, fly.p0.distanceTo(fly.p1) * .25);
+      camera.position.lerpVectors(fly.p0, fly.p1, e); camera.position.y += arc;
+      controls.target.lerpVectors(fly.t0, fly.t1, e); controls.target.y += arc;
     }
-    controls.update();
-    amb.intensity += ((camera.position.y < 9 ? 1.1 : 0) - amb.intensity) * .1;
+    if (f >= 1) { fly = null; fadeEl.style.opacity = 0; }
+  } else {
+    const fw = (keys['w'] || keys['arrowup'] ? 1 : 0) - (keys['s'] || keys['arrowdown'] ? 1 : 0);
+    const sd = (keys['d'] || keys['arrowright'] ? 1 : 0) - (keys['a'] || keys['arrowleft'] ? 1 : 0);
+    if (fw || sd) {
+      const sp = Math.max(2.6, camera.position.distanceTo(controls.target) * .6) * (keys['shift'] ? 2.4 : 1);
+      const f = tmp.subVectors(controls.target, camera.position); f.y = 0; f.normalize();
+      const r = new THREE.Vector3(-f.z, 0, f.x);
+      const mv = f.multiplyScalar(fw).add(r.multiplyScalar(sd)).multiplyScalar(sp * dt);
+      camera.position.add(mv); controls.target.add(mv);
+    }
   }
+  if (hc) { camera.position.copy(V(hc[0], hc[1], hc[2])); controls.target.copy(V(hc[3], hc[4], hc[5])); }   // teste: #cam=x,y,z,tx,ty,tz
+  controls.update();
+  amb.intensity += ((camera.position.y < 9 ? 1.1 : 0) - amb.intensity) * (hk ? 1 : .1);
   applyState(dt);
   updateLabels();
   renderer.render(scene, camera);
   requestAnimationFrame(frame);
 }
 addEventListener('resize', () => { camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); });
+go(hk ? Math.min(CH.length - 1, +hk[1]) : 0, true);
 requestAnimationFrame(frame);
+// plano de corte em todos os materiais, exceto as árvores do entorno
+{ const skip = new Set(); GR.site.inner.children.forEach(o => { if (o.isInstancedMesh) skip.add(o.material); });
+  scene.traverse(o => { if (o.material && !skip.has(o.material)) { o.material.clippingPlanes = [CLIP]; o.material.clipShadows = true; } }); }
 document.documentElement.dataset.ok='1';
 </script>
 </body>
